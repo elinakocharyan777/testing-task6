@@ -1,0 +1,25 @@
+Testing Java server on local port 57093
+F......................................................................  [100%]
+=================================== FAILURES ===================================
+_____________ TestServerClientSystem.test_client_register_success ______________
+
+self = <TestServerClientSystem.TestServerClientSystem object at 0x108a1d3a0>
+
+    def test_client_register_success(self):
+        # arrange
+        rand_value = randint(0, 2000)
+        login = f"loginRegisterCorrect_{rand_value}"
+    
+        # act
+        account = self.client.register(login, "somePassword")
+    
+        # assert
+>       assert account is not None
+E       assert None is not None
+
+tests/ru/hse/client/TestServerClientSystem.py:79: AssertionError
+----------------------------- Captured stdout call -----------------------------
+INCORRECT RESPONCE[SUCCEED[0]]
+=========================== short test summary info ============================
+FAILED tests/ru/hse/client/TestServerClientSystem.py::TestServerClientSystem::test_client_register_success
+1 failed, 70 passed in 0.57s
