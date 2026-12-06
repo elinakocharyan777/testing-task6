@@ -1,0 +1,7 @@
+.DS_Store
+__MACOSX/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+static-analysis-report.md
