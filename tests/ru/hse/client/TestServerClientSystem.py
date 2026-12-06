@@ -11,17 +11,16 @@ import pytest
 from ru.hse.client.Client import Client
 
 
-def _wait_port(process: Popen, port: int, log_path: Path) -> None:
+def _wait_for_server(process: Popen, port: int, log_path: Path) -> None:
+    # The Java server prints this only after registering all routes.
+    ready_message = f"Server is running on http://localhost:{port}"
     deadline = time.monotonic() + 12
     while process.poll() is None and time.monotonic() < deadline:
-        try:
-            with socket.create_connection(("127.0.0.1", port), timeout=0.3):
-                return
-        except OSError:
-            time.sleep(0.1)
-    raise RuntimeError(
-        f"Java server did not start on port {port}:\n{log_path.read_text()}"
-    )
+        if ready_message in log_path.read_text(encoding="utf-8", errors="replace"):
+            return
+        time.sleep(0.1)
+    log = log_path.read_text(encoding="utf-8", errors="replace")
+    raise RuntimeError(f"Java server did not become ready on port {port}:\n{log}")
 
 
 class TestServerClientSystem:
@@ -54,7 +53,7 @@ class TestServerClientSystem:
                 text=True,
             ) as process:
                 try:
-                    _wait_port(process, port, log_path)
+                    _wait_for_server(process, port, log_path)
                     yield f"http://127.0.0.1:{port}"
                 finally:
                     if process.poll() is None:
